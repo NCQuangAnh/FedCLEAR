@@ -271,7 +271,8 @@ for _nt, _tag in (("sym", "sym"), ("pair", "pair")):
 # 3-4 (b) so each part fits a Kaggle notebook; merge the two into one 5-seed run.
 C50 = ("--num_clients", "50")
 # 2026-11-26 (user): all of Scenario 2 at 50 clients (adds N sym25/sym75/pair25/pair75)
-for _k, _base in ((x, x) for x in ("S_sym", "N_sym25", "N_sym50", "N_sym75", "N_pair25", "N_pair50", "N_pair75")):
+# 2026-11-29 (user): Scenario 1 S pair at 50 and 100 clients too (server queue_c_s1)
+for _k, _base in ((x, x) for x in ("S_sym", "S_pair", "N_sym25", "N_sym50", "N_sym75", "N_pair25", "N_pair50", "N_pair75")):
     ARM_ARGS[f"{_k}_gatefc50a"] = ARM_ARGS[f"{_base}_gatefcnfull"] + C50 + ("--seed", "0", "--times", "3")
     ARM_ARGS[f"{_k}_gatefc50b"] = ARM_ARGS[f"{_base}_gatefcnfull"] + C50 + ("--seed", "3", "--times", "2")
     ARM_ARGS[f"{_k}_pflc50"] = ARM_ARGS[f"{_base}_pflcnfull"] + C50
@@ -280,7 +281,7 @@ for _k, _base in ((x, x) for x in ("S_sym", "N_sym25", "N_sym50", "N_sym75", "N_
 # so FedCLEAR a (seeds 0-2) and b (seeds 3-4) go into separate notebooks; merge them into one 5-seed run.
 C100 = ("--num_clients", "100")
 # 2026-11-27 (user): rest of Scenario 2 at 100 clients (N sym25/sym75/pair25/pair75)
-for _k in ("S_sym", "N_sym25", "N_sym50", "N_sym75", "N_pair25", "N_pair50", "N_pair75"):
+for _k in ("S_sym", "S_pair", "N_sym25", "N_sym50", "N_sym75", "N_pair25", "N_pair50", "N_pair75"):
     ARM_ARGS[f"{_k}_gatefc100a"] = ARM_ARGS[f"{_k}_gatefcnfull"] + C100 + ("--seed", "0", "--times", "3")
     ARM_ARGS[f"{_k}_gatefc100b"] = ARM_ARGS[f"{_k}_gatefcnfull"] + C100 + ("--seed", "3", "--times", "2")
     ARM_ARGS[f"{_k}_pflc100"] = ARM_ARGS[f"{_k}_pflcnfull"] + C100

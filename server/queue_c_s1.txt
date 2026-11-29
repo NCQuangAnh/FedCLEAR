@@ -1,0 +1,23 @@
+# 50 and 100 clients, full data, Scenario 1 (2026-11-29): S pair for Pets and DTD (both methods, 5 seeds),
+# PromptFL S sym at 100 clients (the row had FedCLEAR only), DTD FedCLEAR S sym seeds 3-4 at 100 clients
+# (the row had 3 seeds). FedCLEAR split into seeds 0-2 (a) and 3-4 (b), PromptFL at 100 clients into
+# seeds 0-3 (a) and 4 (b); merge each pair into one 5-seed run. About 2 days with --per-gpu 2.
+oxford_pets S_pair_gatefc100a
+dtd S_pair_gatefc100a
+oxford_pets S_pair_gatefc50a
+dtd S_pair_gatefc50a
+oxford_pets S_pair_pflc100a
+dtd S_pair_pflc100a
+oxford_pets S_sym_pflc100a
+dtd S_sym_pflc100a
+oxford_pets S_pair_pflc50
+dtd S_pair_pflc50
+oxford_pets S_pair_gatefc100b
+dtd S_pair_gatefc100b
+oxford_pets S_pair_gatefc50b
+dtd S_pair_gatefc50b
+dtd S_sym_gatefc100b
+oxford_pets S_pair_pflc100b
+dtd S_pair_pflc100b
+oxford_pets S_sym_pflc100b
+dtd S_sym_pflc100b
