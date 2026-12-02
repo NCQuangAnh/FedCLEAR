@@ -207,5 +207,43 @@
   "returncode": 0,
   "seconds": 12573.1,
   "notebook": "c50_pfl_9"
+ },
+ "oxford_pets_S_pair_pflc50": {
+  "dataset": "oxford_pets",
+  "arm": "S_pair_pflc50",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--noise_type",
+   "sym",
+   "--noise_rate",
+   "0.4",
+   "--noisy_client_frac",
+   "0.3",
+   "--malicious_client_frac",
+   "0.2",
+   "--log_signals",
+   "true",
+   "--correction_every",
+   "5",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "pair",
+   "--coop_classnames",
+   "true",
+   "--num_shot",
+   "0",
+   "--num_clients",
+   "50"
+  ],
+  "returncode": 0,
+  "seconds": 18664.4,
+  "gpu": 0,
+  "notebook": "queue_c_s1"
  }
 }
