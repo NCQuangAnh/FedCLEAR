@@ -272,6 +272,13 @@ for _nt, _tag in (("sym", "sym"), ("pair", "pair")):
 C50 = ("--num_clients", "50")
 # 2026-11-26 (user): all of Scenario 2 at 50 clients (adds N sym25/sym75/pair25/pair75)
 # 2026-11-29 (user): Scenario 1 S pair at 50 and 100 clients too (server queue_c_s1)
+# 2026-12-02 (user): rest of Scenario 1 (S inst, het, clean) at 50 clients on Kaggle; PromptFL split into
+# seeds 0-3 (a) and seed 4 (b) so the parts pack into ~11.5 h notebooks; merge the two into one 5-seed run.
+for _k in ("S_inst", "S_het", "S_clean"):
+    ARM_ARGS[f"{_k}_gatefc50a"] = ARM_ARGS[f"{_k}_gatefcnfull"] + C50 + ("--seed", "0", "--times", "3")
+    ARM_ARGS[f"{_k}_gatefc50b"] = ARM_ARGS[f"{_k}_gatefcnfull"] + C50 + ("--seed", "3", "--times", "2")
+    ARM_ARGS[f"{_k}_pflc50a"] = ARM_ARGS[f"{_k}_pflcnfull"] + C50 + ("--seed", "0", "--times", "4")
+    ARM_ARGS[f"{_k}_pflc50b"] = ARM_ARGS[f"{_k}_pflcnfull"] + C50 + ("--seed", "4", "--times", "1")
 for _k, _base in ((x, x) for x in ("S_sym", "S_pair", "N_sym25", "N_sym50", "N_sym75", "N_pair25", "N_pair50", "N_pair75")):
     ARM_ARGS[f"{_k}_gatefc50a"] = ARM_ARGS[f"{_base}_gatefcnfull"] + C50 + ("--seed", "0", "--times", "3")
     ARM_ARGS[f"{_k}_gatefc50b"] = ARM_ARGS[f"{_base}_gatefcnfull"] + C50 + ("--seed", "3", "--times", "2")
@@ -350,6 +357,7 @@ MEASURED = {"caltech101|pflcn16": 29.4, "caltech101|pflcn16D": 141.0, "caltech10
             # 50 clients full data, measured 2026-11-26/27 (c50_* notebooks, slowest run per arm)
             "oxford_pets|gatefc50a": 140.0, "oxford_pets|gatefc50b": 140.0, "dtd|gatefc50a": 154.0, "dtd|gatefc50b": 154.0,
             "oxford_pets|pflc50": 50.5, "oxford_pets|pflc50L": 82.0, "dtd|pflc50": 52.0, "dtd|pflc50L": 83.5,
+            "oxford_pets|pflc50aL": 82.0, "oxford_pets|pflc50bL": 82.0, "dtd|pflc50aL": 83.5, "dtd|pflc50bL": 83.5,
             # 100 clients full data (guess): client training cost = 0.35 s fixed + 0.022 s per image (fit on the
             # Pets 8-shot and full logs), i.e. +30 s per round over 10 clients, plus per-client calibration
             # measured 2026-11-26: gatefc100a Pets 162, DTD 175; gatefc100b Pets 174; pflc100 Pets N 73.
