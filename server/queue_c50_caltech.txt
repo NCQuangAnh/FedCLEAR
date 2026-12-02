@@ -1,0 +1,40 @@
+# Caltech101, 50 clients, full data (2026-12-02): every setting of both scenarios, FedCLEAR + PromptFL, seeds 0-4.
+# Same arms as the Pets/DTD 50-client runs. FedCLEAR split into seeds 0-2 (a) and 3-4 (b); PromptFL S inst/het/clean
+# into seeds 0-3 (a) and 4 (b); merge each pair into one 5-seed run. Scenario 2 first (about 2.5-3 days), then
+# Scenario 1 (about 2.5-3 days). Run alone on the GPU (--per-gpu 1), like every Caltech queue.
+caltech101 N_sym50_gatefc50a
+caltech101 N_sym50_gatefc50b
+caltech101 N_sym50_pflc50
+caltech101 N_pair50_gatefc50a
+caltech101 N_pair50_gatefc50b
+caltech101 N_pair50_pflc50
+caltech101 N_pair75_gatefc50a
+caltech101 N_pair75_gatefc50b
+caltech101 N_pair75_pflc50
+caltech101 N_sym25_gatefc50a
+caltech101 N_sym25_gatefc50b
+caltech101 N_sym25_pflc50
+caltech101 N_sym75_gatefc50a
+caltech101 N_sym75_gatefc50b
+caltech101 N_sym75_pflc50
+caltech101 N_pair25_gatefc50a
+caltech101 N_pair25_gatefc50b
+caltech101 N_pair25_pflc50
+caltech101 S_sym_gatefc50a
+caltech101 S_sym_gatefc50b
+caltech101 S_sym_pflc50
+caltech101 S_pair_gatefc50a
+caltech101 S_pair_gatefc50b
+caltech101 S_pair_pflc50
+caltech101 S_inst_gatefc50a
+caltech101 S_inst_gatefc50b
+caltech101 S_inst_pflc50a
+caltech101 S_inst_pflc50b
+caltech101 S_het_gatefc50a
+caltech101 S_het_gatefc50b
+caltech101 S_het_pflc50a
+caltech101 S_het_pflc50b
+caltech101 S_clean_gatefc50a
+caltech101 S_clean_gatefc50b
+caltech101 S_clean_pflc50a
+caltech101 S_clean_pflc50b
