@@ -295,6 +295,14 @@ for _k in ("S_sym", "S_pair", "N_sym25", "N_sym50", "N_sym75", "N_pair25", "N_pa
     # 2026-11-27: PromptFL split into seeds 0-3 (a) and seed 4 (b) so a notebook can hold FedCLEAR a + PromptFL a (~11.2 h)
     ARM_ARGS[f"{_k}_pflc100a"] = ARM_ARGS[f"{_k}_pflcnfull"] + C100 + ("--seed", "0", "--times", "4")
     ARM_ARGS[f"{_k}_pflc100b"] = ARM_ARGS[f"{_k}_pflcnfull"] + C100 + ("--seed", "4", "--times", "1")
+# 2026-12-03 (user): rest of Scenario 1 (S inst, het, clean) at 100 clients on Kaggle. PromptFL S at 100 clients
+# takes ~1.5 h per seed, so FedCLEAR b + PromptFL 4 seeds does not fit 11.5 h; PromptFL is split into seeds
+# 0-2 (a3) and 3-4 (b2) instead: one notebook = FedCLEAR a + PromptFL b2, the other = FedCLEAR b + PromptFL a3.
+for _k in ("S_inst", "S_het", "S_clean"):
+    ARM_ARGS[f"{_k}_gatefc100a"] = ARM_ARGS[f"{_k}_gatefcnfull"] + C100 + ("--seed", "0", "--times", "3")
+    ARM_ARGS[f"{_k}_gatefc100b"] = ARM_ARGS[f"{_k}_gatefcnfull"] + C100 + ("--seed", "3", "--times", "2")
+    ARM_ARGS[f"{_k}_pflc100a3"] = ARM_ARGS[f"{_k}_pflcnfull"] + C100 + ("--seed", "0", "--times", "3")
+    ARM_ARGS[f"{_k}_pflc100b2"] = ARM_ARGS[f"{_k}_pflcnfull"] + C100 + ("--seed", "3", "--times", "2")
 
 SEC_PER_ROUND = {"oxford_pets": 31.0, "dtd": 37.5, "caltech101": 103.0,
                  "mnist": 10.5, "eurosat": 10.0}   # MNIST: FedCLEAR 16-shot measured 9.8-10.5 (s16_mnist_3, about the 8-shot time); EuroSAT: guess, PromptFL EuroSAT measured 5.2   # --sure runs; D_ runs with scores take ~1.3x
@@ -357,13 +365,16 @@ MEASURED = {"caltech101|pflcn16": 29.4, "caltech101|pflcn16D": 141.0, "caltech10
             # 50 clients full data, measured 2026-11-26/27 (c50_* notebooks, slowest run per arm)
             "oxford_pets|gatefc50a": 140.0, "oxford_pets|gatefc50b": 140.0, "dtd|gatefc50a": 154.0, "dtd|gatefc50b": 154.0,
             "oxford_pets|pflc50": 50.5, "oxford_pets|pflc50L": 82.0, "dtd|pflc50": 52.0, "dtd|pflc50L": 83.5,
-            "oxford_pets|pflc50aL": 82.0, "oxford_pets|pflc50bL": 82.0, "dtd|pflc50aL": 83.5, "dtd|pflc50bL": 83.5,
+            "oxford_pets|pflc50aL": 83.5, "oxford_pets|pflc50bL": 83.5, "dtd|pflc50aL": 91.0, "dtd|pflc50bL": 91.0,   # measured c50_s1 2026-12-03
             # 100 clients full data (guess): client training cost = 0.35 s fixed + 0.022 s per image (fit on the
             # Pets 8-shot and full logs), i.e. +30 s per round over 10 clients, plus per-client calibration
             # measured 2026-11-26: gatefc100a Pets 162, DTD 175; gatefc100b Pets 174; pflc100 Pets N 73.
             # pflc100L still a guess = 73 x 1.63 (S / N ratio at 50 clients)
             "oxford_pets|gatefc100a": 162.0, "oxford_pets|gatefc100b": 174.0, "dtd|gatefc100a": 175.0, "dtd|gatefc100b": 175.0,
-            "oxford_pets|pflc100": 73.0, "oxford_pets|pflc100a": 73.0, "oxford_pets|pflc100b": 73.0, "dtd|pflc100a": 73.0, "dtd|pflc100b": 73.0, "oxford_pets|pflc100L": 119.0, "dtd|pflc100": 73.0, "dtd|pflc100L": 119.0}   # = measured gatefcn8 (eurosat8_23)
+            "oxford_pets|pflc100": 73.0, "oxford_pets|pflc100a": 73.0, "oxford_pets|pflc100b": 73.0, "dtd|pflc100a": 73.0, "dtd|pflc100b": 73.0, "oxford_pets|pflc100L": 119.0, "dtd|pflc100": 73.0, "dtd|pflc100L": 119.0,
+            # PromptFL S at 100 clients (guess, 2026-12-03): server queue_c_s1 1.34 h per seed x 1.12 (Kaggle / server
+            # FedCLEAR ratio at 100 clients) = 106, rounded up; the c50_s1 Kaggle runs measured Pets 83, DTD 91
+            "oxford_pets|pflc100a3L": 115.0, "oxford_pets|pflc100b2L": 115.0, "dtd|pflc100a3L": 115.0, "dtd|pflc100b2L": 115.0}   # = measured gatefcn8 (eurosat8_23)
 
 
 def md(text):
