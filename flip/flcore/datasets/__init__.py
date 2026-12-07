@@ -8,6 +8,7 @@ datasets_map = {
     'oxford_pets': ImageLoader,
     'eurosat': ImageLoader,
     'mnist': ImageLoader,
+    'cifar100n': ImageLoader,
     'fgvc_aircraft': ImageLoader,
     'food101': ImageLoader,
     'oxford_flowers': ImageLoader,

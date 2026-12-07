@@ -262,6 +262,23 @@ for _nt, _tag in (("sym", "sym"), ("pair", "pair")):
         ARM_ARGS[f"N_{_tag}{_r}_pflcn64"] = ARM_ARGS[f"N_{_tag}{_r}_none"] + CN + S64
         ARM_ARGS[f"N_{_tag}{_r}_gatefcn64"] = ARM_ARGS[f"N_{_tag}{_r}_gatef"] + CN + S64
 
+# CIFAR-100N, real human label noise (2026-12-08, results/side-research/cifar100n/plan.md). --noise_type human:
+# a noisy client takes the annotators' label of each of its images (about 40% wrong overall); the few-shot and
+# Dirichlet splits are those of the clean run with the same seed. H_all = every client noisy (main setting),
+# H_s30 = 30% of clients noisy, the rest clean (Scenario 1 with real noise). pfl = PromptFL, gatef = FedCLEAR;
+# H_s30 PromptFL logs signals like the paper's Scenario 1 PromptFL (D_BASE). Seed tags: "" = seeds 0-4,
+# s0 = seed 0 only (stage-1 screen), s14 = seeds 1-4 (merge with s0 into one 5-seed run).
+HUMAN = {"all": ("--noise_type", "human", "--noisy_client_frac", "1.0"),
+         "s30": ("--noise_type", "human", "--noisy_client_frac", "0.3")}
+SEEDS = {"": (), "s0_": ("--seed", "0", "--times", "1"), "s14_": ("--seed", "1", "--times", "4")}
+for _h, _x in HUMAN.items():
+    for _t, _sd in SEEDS.items():
+        ARM_ARGS[f"H_{_h}_{_t}gatef"] = BASE + _x + METHODS["gatef"] + CN + _sd
+        ARM_ARGS[f"H_{_h}_{_t}pfl"] = (BASE if _h == "all" else D_BASE) + _x + CN + _sd
+for _t, _sd in SEEDS.items():
+    ARM_ARGS[f"C_clean_{_t}pfl"] = BASE + SCENARIOS["clean"] + CN + _sd     # PromptFL on the clean labels
+ARM_ARGS["S_clean_zs1"] = ARM_ARGS["S_clean_zs"] + ("--times", "1")        # zero-shot is deterministic
+
 # seconds per round on a Kaggle T4 for a --sure run; replaced by the measured rate after the
 # first run of a session
 # 2026-11-05: Pets, DTD, Caltech set to the measured FedCLEAR 16-shot rates (8-shot: 22 / 25 / 50)
@@ -305,7 +322,8 @@ for _k in ("S_inst", "S_het", "S_clean"):
     ARM_ARGS[f"{_k}_pflc100b2"] = ARM_ARGS[f"{_k}_pflcnfull"] + C100 + ("--seed", "3", "--times", "2")
 
 SEC_PER_ROUND = {"oxford_pets": 31.0, "dtd": 37.5, "caltech101": 103.0,
-                 "mnist": 10.5, "eurosat": 10.0}   # MNIST: FedCLEAR 16-shot measured 9.8-10.5 (s16_mnist_3, about the 8-shot time); EuroSAT: guess, PromptFL EuroSAT measured 5.2   # --sure runs; D_ runs with scores take ~1.3x
+                 "mnist": 10.5, "eurosat": 10.0,
+                 "cifar100n": 60.0}   # CIFAR-100N: guess = Caltech101 8-shot FedCLEAR (gatefnm 59), 800 images / 100 classes   # MNIST: FedCLEAR 16-shot measured 9.8-10.5 (s16_mnist_3, about the 8-shot time); EuroSAT: guess, PromptFL EuroSAT measured 5.2   # --sure runs; D_ runs with scores take ~1.3x
 # measured per-method rates (s per round, 16 shots) that seed the notebook's rate table:
 # PromptFL Caltech 16-shot 2.07-2.09 h per 5-seed run (user log, 2026-11-05).
 # A PromptFL S_ run logs --diag_scores (scores every image every 5 rounds): key "<method>D".
@@ -539,6 +557,13 @@ def prepare(name):
                 sh(f"tar -xzf /tmp/{part}.tar.gz -C {d} && rm /tmp/{part}.tar.gz")
         except RuntimeError:
             from_hf("oxford_pets", d)     # only images/ and the split file are read
+    if name == "cifar100n":
+        # CIFAR-100 from torchvision, human labels from the code's splits/cifar100n_labels.json
+        sys.path[:0] = [f"{CODE}/flip"]
+        from flcore.datasets.cifar100n import CIFAR100N
+        CIFAR100N(d, 0).preprocess()
+        print(name, "ready")
+        return
     if name in ("mnist", "eurosat"):
         # no CoOp split file: MNIST is written out from torchvision, EuroSAT comes from Zenodo, and
         # both get their train/val/test folders here with seed 0, as server/prep_mnist_eurosat.py does

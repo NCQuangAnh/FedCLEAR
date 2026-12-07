@@ -1,0 +1,70 @@
+# CIFAR-100N: FedCLEAR on real human label noise
+
+Written 2026-12-08, before any CIFAR-100N run. Criteria below are fixed now.
+
+## Why
+
+The supervisor asked for real noise (Clothing1M named). CIFAR-100N comes first because:
+- the noise is real: human annotators, 40.2% of fine labels wrong;
+- every image also has its CIFAR-100 label, so each flag can be checked against the truth;
+- it downloads freely.
+
+Clothing1M access arrived on 2026-12-08 and comes second.
+
+## Data and protocol
+
+- **Images:** official CIFAR-100 (torchvision).
+  - test = official 10k test set (clean labels);
+  - val = 10% of the training set, seed 0;
+  - train = the remaining 45k.
+- **Human labels:** `splits/cifar100n_labels.json`.
+  - Converted from UCSC-REAL/cifar-10-100n `data/CIFAR-100_human.pt`, sha256 bd2d8040…4394. It was read with a restricted unpickler that only allows numpy arrays.
+  - The clean labels there match the torchvision training order; `flcore/datasets/cifar100n.py` asserts this.
+- **Loader:** `flcore/datasets/cifar100n.py`. Folders hold the clean labels.
+- **Noise:** `--noise_type human` gives a noisy client the annotator label of each of its images (`flcore/datasets/noise.py`).
+  - The few-shot split (8 images per class, 800 in total) and the Dirichlet split (alpha 0.1, 10 clients) are exactly those of the clean run with the same seed, so runs pair seed by seed. This is the same protocol as the paper's synthetic noise: sample by the true class, then corrupt.
+  - The realized noise rate per client is logged in NOISE_REPORT.
+- **Everything else** is the paper's 8-shot setup: RN50, 50 rounds, `--log_metrics true`.
+- **Prompt:** zero-shot and FedCLEAR's reference use "a photo of a {class}." Class names are the CIFAR names with '_' replaced by ' '.
+
+Facts from the label file, computed before any run:
+- 20,100 of 50,000 training labels are wrong (40.2%).
+- 34.3% of the wrong labels stay inside the true class's CIFAR superclass. Chance would be 4/99 = 4%.
+- Per-class noise ranges from 8% (class 82) to 87% (class 4); the median is 37%.
+
+## Stage 1: screen (Kaggle notebook `c100n_1`)
+
+| Arm | What | Seeds |
+|---|---|---|
+| S_clean_zs1 | zero-shot CLIP | 1 run (deterministic) |
+| C_clean_s0_pfl | PromptFL, clean labels | 0 |
+| H_all_s0_pfl | PromptFL, every client human-labelled | 0 |
+| H_all_s0_gatef | FedCLEAR, every client human-labelled | 0 |
+| H_all_s14_gatef | FedCLEAR, every client human-labelled | 1-4 |
+| H_all_s14_pfl | PromptFL, every client human-labelled | 1-4 |
+
+The seed-0 arms run first, so the go/no-go is known before the notebook ends. s0 + s14 merge into one 5-seed run.
+
+Accuracy = mean top-1 over the last 10 rounds, as in the paper tables.
+
+**Decision rule (stage 1 only):**
+- **GO** to stage 2 if PromptFL clean (seed 0) − zero-shot ≥ 3.0 points.
+- **NO GO** otherwise. Learning a prompt then has no room over zero-shot on this dataset (the Food-101N case), and CIFAR-100N goes into the limitations instead of the main tables.
+
+**Reported, not part of the rule:**
+- FedCLEAR − PromptFL on H_all, mean of 5 seeds, with the paired per-seed differences;
+- the realized noise rate;
+- FedCLEAR's flag precision and recall against the true labels;
+- the relabel precision.
+
+## Stage 2 (only if GO)
+
+- Arms H_all and H_s30, 5 seeds, for PromptFL, FedCLEAR, FedCorr, NLPrompt and FedRG.
+- H_s30 = 30% of clients human-labelled, the rest clean.
+- The baseline arms get added to `tools/make_notebook.py` then.
+
+## Stage 3 analysis (no extra runs)
+
+- How many of FedCLEAR's look-alike pairs fall inside a CIFAR superclass, against chance.
+- Per-client realized noise rate (the supervisor's "different noise per client").
+- Flags and relabels split by whether the wrong label is in the same superclass.

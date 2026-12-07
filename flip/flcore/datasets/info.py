@@ -34,6 +34,13 @@ INFO = {
         'task': 'image',
         'img_folder': '',
     },
+    'cifar100n': {
+        'num_classes': 100,
+        'shape': (3, 224, 224),
+        'moments': [(0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)],
+        'task': 'image',
+        'img_folder': '',
+    },
     'fgvc_aircraft': {
         'num_classes': 100,
         'shape': (3, 224, 224),

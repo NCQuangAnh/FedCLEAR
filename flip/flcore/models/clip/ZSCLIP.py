@@ -15,6 +15,7 @@ CUSTOM_TEMPLATES = {
     "dtd": "a texture of {}.",
     "eurosat": "a centered satellite photo of {}.",
     "mnist": 'a photo of the number: "{}".',
+    "cifar100n": "a photo of a {}.",
     "stanford_cars": "a photo of a {}.",
     "food101": "a type of food, a photo of {}.",
     "sun397": "a photo of a {}.",

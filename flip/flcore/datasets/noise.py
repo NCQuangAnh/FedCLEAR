@@ -14,14 +14,23 @@ Three noise models:
 The instance-dependent features are downscaled raw pixels, never CLIP features. The
 detection signals we study are CLIP-based, so generating the noise with CLIP would leak
 the answer into the data.
+
+Real noise:
+
+  human     every image of a noisy client takes the label a human annotator gave it
+            (CIFAR-100N). The dataset folder holds human_labels.json (file name -> class
+            index); --noise_rate is not used, the rate is whatever the annotators got wrong
 """
+
+import json
+import os
 
 import numpy as np
 from PIL import Image
 
 from ..pretty.logger import log
 
-NOISE_TYPES = ('none', 'sym', 'pair', 'instance')
+NOISE_TYPES = ('none', 'sym', 'pair', 'instance', 'human')
 NOISE_MODES = ('uniform', 'hetero')
 ORACLES = ('none', 'clean', 'drop_noisy')
 
@@ -118,6 +127,25 @@ def _flip_instance(targets, num_classes, paths, rate, rng):
     return new, flipped
 
 
+_HUMAN_TABLES = {}
+
+
+def _human_labels(paths):
+    """The annotator's label of each image, from human_labels.json in the dataset folder.
+
+    Images sit at <dataset>/<split>/<class>/<file>; a file missing from the table is an error,
+    never a silent fallback to the clean label.
+    """
+    out = []
+    for p in paths:
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(p))))
+        if root not in _HUMAN_TABLES:
+            with open(os.path.join(root, 'human_labels.json')) as f:
+                _HUMAN_TABLES[root] = json.load(f)
+        out.append(int(_HUMAN_TABLES[root][os.path.basename(p)]))
+    return out
+
+
 def inject_client_label_noise(splits, num_classes, cfg, seed, roles=None):
     """Corrupt the labels of `splits` in place and return a report.
 
@@ -129,9 +157,11 @@ def inject_client_label_noise(splits, num_classes, cfg, seed, roles=None):
     """
     ntype = cfg.get('type', 'none')
     oracle = cfg.get('oracle', 'none')
+    # human noise has no rate of its own: a noisy client simply takes the annotators' labels
+    base_rate = 1.0 if ntype == 'human' else cfg.get('rate', 0.0)
     report = {'type': ntype, 'rate': cfg.get('rate', 0.0), 'mode': cfg.get('mode', 'uniform'),
               'frac': cfg.get('frac', 1.0), 'oracle': oracle, 'seed': int(seed), 'clients': []}
-    if ntype == 'none' or cfg.get('rate', 0.0) <= 0:
+    if ntype == 'none' or base_rate <= 0:
         for cid, subset in enumerate(splits):
             subset.samples = _samples_as_tuples(subset)
             subset.targets = [t for _, t in subset.samples]
@@ -146,15 +176,15 @@ def inject_client_label_noise(splits, num_classes, cfg, seed, roles=None):
 
     # one RNG for the role assignment, one per client for the flips: adding a client or
     # changing its size must not shift another client's noise
-    rates = assign_client_rates(len(splits), cfg['rate'], cfg.get('mode', 'uniform'),
+    rates = assign_client_rates(len(splits), base_rate, cfg.get('mode', 'uniform'),
                                 cfg.get('frac', 1.0), np.random.default_rng(seed * 7919 + 1))
     if roles is not None:
         # roles were decided up front (malicious first), so honour them instead of the draw
         noisy_ids = [c for c, r in enumerate(roles) if r == 'noisy']
-        chosen = [r for r in rates if r > 0] or [cfg['rate']]
+        chosen = [r for r in rates if r > 0] or [base_rate]
         rates = [0.0] * len(splits)
         for k, cid in enumerate(noisy_ids):
-            rates[cid] = chosen[k % len(chosen)] if cfg.get('mode') == 'hetero' else cfg['rate']
+            rates[cid] = chosen[k % len(chosen)] if cfg.get('mode') == 'hetero' else base_rate
     excluded = []
     for cid, subset in enumerate(splits):
         subset.samples = _samples_as_tuples(subset)
@@ -165,7 +195,10 @@ def inject_client_label_noise(splits, num_classes, cfg, seed, roles=None):
         n = len(clean)
         flip_idx = []
         if rate > 0 and n > 0:
-            if ntype == 'instance':
+            if ntype == 'human':
+                new = _human_labels([p for p, _ in subset.samples])
+                flip_idx = [i for i, (a, b) in enumerate(zip(new, clean)) if a != b]
+            elif ntype == 'instance':
                 paths = [p for p, _ in subset.samples]
                 new, flip_idx = _flip_instance(clean, num_classes, paths, rate, rng)
             else:
