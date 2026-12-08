@@ -1,0 +1,29 @@
+{
+ "cifar100n_S_clean_zs1": {
+  "dataset": "cifar100n",
+  "arm": "S_clean_zs1",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "sym",
+   "--noise_rate",
+   "0",
+   "--noisy_client_frac",
+   "0",
+   "--prompt_algo",
+   "CLIP",
+   "--times",
+   "1"
+  ],
+  "returncode": 0,
+  "seconds": 62.4,
+  "notebook": "c100n_1"
+ }
+}

@@ -330,7 +330,9 @@ SEC_PER_ROUND = {"oxford_pets": 31.0, "dtd": 37.5, "caltech101": 103.0,
 # Rates are wall-clock seconds / (5 seeds x 51 rounds), measured on finished Kaggle runs
 # (2026-11-06): Caltech S_sym_pflcn16 9.97 h = 141 s per round (the 117 written before was wrong);
 # FedCLEAR Caltech 16-shot 94-104; EuroSAT / MNIST / Pets PromptFL from s16_caltech_6/7, s16_pfl_mnist_1.
-MEASURED = {"caltech101|pflcn16": 29.4, "caltech101|pflcn16D": 141.0, "caltech101|gatefcn16": 104.0,
+MEASURED = {# CIFAR-100N 8-shot, c100n_1 (2026-12-09, T4): FedCLEAR 54.6-55.3, PromptFL 37.1-38.5 s per round; x1.05
+            "cifar100n|gatef": 58.0, "cifar100n|pfl": 40.5, "cifar100n|zs1": 1.5,
+            "caltech101|pflcn16": 29.4, "caltech101|pflcn16D": 141.0, "caltech101|gatefcn16": 104.0,
             "eurosat|pflcn16": 6.3, "eurosat|pflcn16D": 11.0,
             # EuroSAT 8-shot with CoOp names (2026-11-17): old 8-shot logs (folder names) sum to FedCLEAR 0.42 h,
             # PromptFL N 0.36-0.37 h, PromptFL S with --diag_scores 0.53-0.58 h per 5-seed run; x1.05 margin.
