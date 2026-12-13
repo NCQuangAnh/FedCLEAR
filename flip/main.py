@@ -140,10 +140,11 @@ if __name__ == "__main__":
     # client label noise (phase 2). Noise is injected after the Dirichlet split, so a noisy
     # run and a clean run with the same seed see exactly the same client partition.
     parser.add_argument('-nt', "--noise_type", type=str, default='none',
-                        choices=['none', 'sym', 'pair', 'instance', 'human'],
+                        choices=['none', 'sym', 'pair', 'instance', 'human', 'human_rate'],
                         help="sym: uniform flip; pair: flip to the next class; "
                              "instance: instance-dependent (Xia et al. 2020), on raw pixels; "
-                             "human: real noisy labels (cifar100n, clothing1m), --noise_rate unused")
+                             "human: real noisy labels (cifar100n, clothing1m), --noise_rate unused; "
+                             "human_rate: real noisy labels at --noise_rate (images swapped within class)")
     parser.add_argument('-nr', "--noise_rate", type=float, default=0.0,
                         help="flip rate of a noisy client")
     parser.add_argument('-nm', "--noise_mode", type=str, default='uniform',

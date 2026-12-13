@@ -20,6 +20,13 @@ Real noise:
   human     every image of a noisy client takes the label a human annotator gave it
             (CIFAR-100N). The dataset folder holds human_labels.json (file name -> class
             index); --noise_rate is not used, the rate is whatever the annotators got wrong
+  human_rate  real noise at a set rate (2026-12-14): a noisy client keeps its class make-up,
+            but round(rate * n) of its images (its real-wrong images first, then at random) become images of the same
+            clean class whose real label is wrong, and the rest become images whose real label
+            is right. Swapped-in images come from the same split folder and are used by no
+            other client; every image then takes its real label. Which wrong class appears is
+            the annotators' own, only the rate is set. A class with too few images of the
+            needed kind is an error, never a silent fallback.
 """
 
 import json
@@ -30,7 +37,7 @@ from PIL import Image
 
 from ..pretty.logger import log
 
-NOISE_TYPES = ('none', 'sym', 'pair', 'instance', 'human')
+NOISE_TYPES = ('none', 'sym', 'pair', 'instance', 'human', 'human_rate')
 NOISE_MODES = ('uniform', 'hetero')
 ORACLES = ('none', 'clean', 'drop_noisy')
 
@@ -146,6 +153,65 @@ def _human_labels(paths):
     return out
 
 
+def _human_pool(path):
+    """(right, wrong) image paths per clean class, from the split folder that holds `path`."""
+    split_dir = os.path.dirname(os.path.dirname(os.path.abspath(path)))
+    root = os.path.dirname(split_dir)
+    if split_dir not in _HUMAN_POOLS:
+        _human_labels([path])                       # loads the table of this root
+        table = _HUMAN_TABLES[root]
+        pools = {}
+        for d in sorted(os.listdir(split_dir)):
+            files = sorted(os.listdir(os.path.join(split_dir, d)))
+            pools[d] = ([os.path.join(split_dir, d, f) for f in files], files)
+        _HUMAN_POOLS[split_dir] = (table, pools)
+    return _HUMAN_POOLS[split_dir]
+
+
+_HUMAN_POOLS = {}
+
+
+def _human_rate_swap(splits, rates, seed):
+    """Swap images so each noisy client has exactly round(rate * n) real wrong labels (see module doc).
+    Returns the new labels per client; subset.samples gets the swapped paths with their clean labels."""
+    used = {os.path.abspath(p) for subset in splits for p, _ in subset.samples}
+    rng = np.random.default_rng(seed * 7919 + 77)
+    out = []
+    for cid, subset in enumerate(splits):
+        rate = rates[cid]
+        if rate <= 0 or not subset.samples:
+            out.append(None)
+            continue
+        n = len(subset.samples)
+        k = int(round(rate * n))
+        # the wrong slots go first to images whose real label is already wrong, so as few images
+        # as possible change and the client stays close to the clean run's images
+        is_wrong = [int(_human_pool(p)[0][os.path.basename(p)]) != y for p, y in subset.samples]
+        order = rng.permutation(n).tolist()
+        ranked = [i for i in order if is_wrong[i]] + [i for i in order if not is_wrong[i]]
+        want_wrong = set(ranked[:k])
+        samples, labels = [], []
+        for i, (p, y) in enumerate(subset.samples):
+            table, pools = _human_pool(p)
+            cls_dir = os.path.basename(os.path.dirname(os.path.abspath(p)))
+            h = int(table[os.path.basename(p)])
+            wrong = h != y
+            if wrong != (i in want_wrong):
+                paths, files = pools[cls_dir]
+                cand = [q for q, f in zip(paths, files)
+                        if os.path.abspath(q) not in used and (int(table[f]) != y) == (i in want_wrong)]
+                if not cand:
+                    raise RuntimeError(f'human_rate: class {cls_dir} has no unused image of the needed kind')
+                q = cand[int(rng.integers(len(cand)))]
+                used.add(os.path.abspath(q))
+                p, h = q, int(table[os.path.basename(q)])
+            samples.append((p, y))
+            labels.append(h)
+        subset.samples = samples
+        out.append(labels)
+    return out
+
+
 def inject_client_label_noise(splits, num_classes, cfg, seed, roles=None):
     """Corrupt the labels of `splits` in place and return a report.
 
@@ -186,6 +252,11 @@ def inject_client_label_noise(splits, num_classes, cfg, seed, roles=None):
         for k, cid in enumerate(noisy_ids):
             rates[cid] = chosen[k % len(chosen)] if cfg.get('mode') == 'hetero' else base_rate
     excluded = []
+    swapped = None
+    if ntype == 'human_rate':
+        for subset in splits:
+            subset.samples = _samples_as_tuples(subset)
+        swapped = _human_rate_swap(splits, rates, seed)
     for cid, subset in enumerate(splits):
         subset.samples = _samples_as_tuples(subset)
         clean = [t for _, t in subset.samples]
@@ -195,7 +266,10 @@ def inject_client_label_noise(splits, num_classes, cfg, seed, roles=None):
         n = len(clean)
         flip_idx = []
         if rate > 0 and n > 0:
-            if ntype == 'human':
+            if ntype == 'human_rate':
+                new = swapped[cid]
+                flip_idx = [i for i, (a, b) in enumerate(zip(new, clean)) if a != b]
+            elif ntype == 'human':
                 new = _human_labels([p for p, _ in subset.samples])
                 flip_idx = [i for i, (a, b) in enumerate(zip(new, clean)) if a != b]
             elif ntype == 'instance':

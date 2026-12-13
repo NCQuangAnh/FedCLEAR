@@ -86,9 +86,14 @@ C_clean FedCLEAR (no-harm check on clean labels) and C_clean PromptFL seeds 1-4 
 CIFAR-100N: `c100n_2` (H_s30 + clean PromptFL s1-4), `c100n_3` (H_s50 + clean FedCLEAR s2-4),
 `c100n_4` (H_s70 + clean FedCLEAR s0-1). Clothing1M: all of it in `c1m_2`.
 
-## Scenario 2 on these images (added 2026-12-14, user)
+## Scenario 2 with the real noisy labels (2026-12-14, user; replaces a synthetic-noise version withdrawn the same day)
 
-The paper's Scenario 2 exactly, on the clean labels of these images: every client noisy, synthetic sym / pair
-noise at 25 / 50 / 75%, arms N_<x>_gatefcn8 (FedCLEAR) and N_<x>_pflcn8 (PromptFL), 5 seeds. This is synthetic
-noise, reported apart from the real-noise (H_) results. Notebooks c100n_s2_1-4 (CIFAR-100N), c1m_s2_1-2
-(Clothing1M; each also carries one CIFAR-100N 75% PromptFL arm).
+The paper's Scenario 2 (every client noisy at 25 / 50 / 75%), but the wrong labels are the dataset's own real
+ones. `--noise_type human_rate` (flcore/datasets/noise.py): each client keeps its class make-up; round(rate * n)
+of its images carry a real wrong label, its own real-wrong images first, the rest swapped for unused images of
+the same clean class whose real label is wrong (or, for right slots, right). Only the rate is set; which wrong
+class appears is the annotators' / web's own. Checked offline: realized rate = round(rate * n) on every client
+(CIFAR-100N 800 images: 104-294 swapped; Clothing1M 112 images: 14-45 swapped). Arms HR<r>_gatef (FedCLEAR),
+HR<r>_pfl (PromptFL), 5 seeds. Notebooks c100n_hr_1-2, c1m_hr_1 (also carries CIFAR-100N HR75 PromptFL).
+Code zip 99bfec50fde8. Images differ from the clean run in the swapped slots, so pairing with the clean / H_all
+runs is only partial.

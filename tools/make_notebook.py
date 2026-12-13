@@ -287,6 +287,13 @@ for _t, _sd in SEEDS.items():
     ARM_ARGS[f"C_clean_{_t}pfl"] = BASE + SCENARIOS["clean"] + CN + _sd     # PromptFL on the clean labels
     ARM_ARGS[f"C_clean_{_t}gatef"] = BASE + SCENARIOS["clean"] + METHODS["gatef"] + CN + _sd   # FedCLEAR, clean
 ARM_ARGS["S_clean_zs1"] = ARM_ARGS["S_clean_zs"] + ("--times", "1")        # zero-shot is deterministic
+# Scenario 2 with the real noisy labels (2026-12-14, user): every client noisy at 25 / 50 / 75%, using
+# --noise_type human_rate (images swapped within their clean class so exactly that share carries a real
+# wrong label; see flcore/datasets/noise.py). HR<r>_gatef = FedCLEAR, HR<r>_pfl = PromptFL, 5 seeds.
+for _r in ("25", "50", "75"):
+    _x = ("--noise_type", "human_rate", "--noise_rate", f"0.{_r}", "--noisy_client_frac", "1.0")
+    ARM_ARGS[f"HR{_r}_gatef"] = BASE + _x + METHODS["gatef"] + CN
+    ARM_ARGS[f"HR{_r}_pfl"] = BASE + _x + CN
 
 # seconds per round on a Kaggle T4 for a --sure run; replaced by the measured rate after the
 # first run of a session
