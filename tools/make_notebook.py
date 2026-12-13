@@ -275,6 +275,10 @@ for _h, _x in HUMAN.items():
     for _t, _sd in SEEDS.items():
         ARM_ARGS[f"H_{_h}_{_t}gatef"] = BASE + _x + METHODS["gatef"] + CN + _sd
         ARM_ARGS[f"H_{_h}_{_t}pfl"] = (BASE if _h == "all" else D_BASE) + _x + CN + _sd
+        # stage 2 baselines (2026-12-14): FedCorr, FedRG (L = 50 for 100 classes, 14 for Clothing1M),
+        # NLPrompt as published (uniform); same flags as their 8-shot paper arms (S_<sc>_<m>cn8)
+        for _m in ("corr", "rg", "nlp"):
+            ARM_ARGS[f"H_{_h}_{_t}{_m}"] = BASE + _x + METHODS[_m] + CN + _sd
 for _t, _sd in SEEDS.items():
     ARM_ARGS[f"C_clean_{_t}pfl"] = BASE + SCENARIOS["clean"] + CN + _sd     # PromptFL on the clean labels
 ARM_ARGS["S_clean_zs1"] = ARM_ARGS["S_clean_zs"] + ("--times", "1")        # zero-shot is deterministic
@@ -337,6 +341,10 @@ MEASURED = {# CIFAR-100N 8-shot, c100n_1 (2026-12-09, T4): FedCLEAR 54.6-55.3, P
             # Clothing1M 8-shot, c1m_1 (2026-12-14, T4): FedCLEAR 12.6-13.3, PromptFL 9.3-10.3 s per round,
             # zero-shot 254 s in total (= 5.0 per round); x1.05
             "clothing1m|gatef": 14.0, "clothing1m|pfl": 10.8, "clothing1m|zs1": 5.3,
+            # stage 2 guesses = measured PromptFL rate x the EuroSAT 8-shot ratio to PromptFL (corr 0.91, rg 1.40,
+            # nlp 1.33, PromptFL with --log_signals 1.36), x 1.1
+            "cifar100n|corr": 39.0, "cifar100n|rg": 60.0, "cifar100n|nlp": 57.0, "cifar100n|pflL": 57.0,
+            "clothing1m|corr": 10.5, "clothing1m|rg": 16.0, "clothing1m|nlp": 15.0, "clothing1m|pflL": 15.5,
             "caltech101|pflcn16": 29.4, "caltech101|pflcn16D": 141.0, "caltech101|gatefcn16": 104.0,
             "eurosat|pflcn16": 6.3, "eurosat|pflcn16D": 11.0,
             # EuroSAT 8-shot with CoOp names (2026-11-17): old 8-shot logs (folder names) sum to FedCLEAR 0.42 h,
