@@ -9,6 +9,7 @@ datasets_map = {
     'eurosat': ImageLoader,
     'mnist': ImageLoader,
     'cifar100n': ImageLoader,
+    'clothing1m': ImageLoader,
     'fgvc_aircraft': ImageLoader,
     'food101': ImageLoader,
     'oxford_flowers': ImageLoader,

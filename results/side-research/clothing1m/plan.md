@@ -1,0 +1,42 @@
+# Clothing1M: FedCLEAR on real web label noise
+
+Written 2026-12-13, before any Clothing1M run. Criteria below are fixed now.
+
+## Why
+
+The supervisor asked for real noise and named Clothing1M. CIFAR-100N (stage 1 done, 2026-12-09) showed
+FedCLEAR inactive on human noise: client scores were all below the threshold. Clothing1M is a second real
+noise source of a different kind (labels taken from the text around web images) with only 14 classes,
+so the CLIP referee is expected to be more confident than on 100 classes.
+
+## Data and protocol
+
+- **Images:** the official Clothing1M archives (access by Google Drive, 2026-12-08). Licence forbids
+  redistribution: the subset is a PRIVATE Kaggle dataset only.
+- **Subset** (`tools/extract_clothing1m.py`), 49,476 images, 1.1 GB:
+  - train = the 24,637 clean-train images that also carry a noisy label; 38.3% of their noisy labels are wrong;
+  - val = official clean val (14,313); test = official clean test (10,526).
+  - The 1M noisy-only images are not used: they have no true label, so flags could not be checked.
+- **Loader:** `flcore/datasets/clothing1m.py`. Folders hold the clean labels; `human_labels.json` holds the noisy
+  label. `--noise_type human` gives a noisy client the noisy label of each of its images, as on CIFAR-100N, so
+  few-shot and Dirichlet splits pair seed by seed with the clean run.
+- **Everything else** is the paper's 8-shot setup: RN50, 10 clients, Dirichlet 0.1, 50 rounds, `--log_metrics true`.
+  8 shots x 14 classes = 112 training images in total (about 11 per client).
+- **Prompt:** "a photo of a {class}, a type of clothing." Class names: t-shirt, shirt, knitwear, chiffon, sweater,
+  hoodie, windbreaker, jacket, down coat, suit, shawl, dress, vest, underwear.
+
+## Stage 1: screen (Kaggle notebook `c1m_1`)
+
+Same arms as CIFAR-100N stage 1: S_clean_zs1, C_clean_s0_pfl, H_all_s0_pfl, H_all_s0_gatef, H_all_s14_gatef,
+H_all_s14_pfl. Accuracy = mean top-1 over the last 10 rounds.
+
+**Decision rule (stage 1 only):**
+- **GO** to stage 2 if PromptFL clean (seed 0) - zero-shot >= 3.0 points.
+- **NO GO** otherwise (prompt learning has no room over zero-shot; reported as a limitation).
+
+**Reported, not part of the rule:** FedCLEAR - PromptFL on H_all (5 seeds, paired), realized client noise,
+client scores against the threshold, flag precision/recall and relabel precision against the clean labels.
+
+## Stage 2 (only if GO)
+
+Decided together with CIFAR-100N stage 2: H_all and H_s30 for PromptFL, FedCLEAR and the baselines.

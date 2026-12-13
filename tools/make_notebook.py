@@ -323,7 +323,9 @@ for _k in ("S_inst", "S_het", "S_clean"):
 
 SEC_PER_ROUND = {"oxford_pets": 31.0, "dtd": 37.5, "caltech101": 103.0,
                  "mnist": 10.5, "eurosat": 10.0,
-                 "cifar100n": 60.0}   # CIFAR-100N: guess = Caltech101 8-shot FedCLEAR (gatefnm 59), 800 images / 100 classes   # MNIST: FedCLEAR 16-shot measured 9.8-10.5 (s16_mnist_3, about the 8-shot time); EuroSAT: guess, PromptFL EuroSAT measured 5.2   # --sure runs; D_ runs with scores take ~1.3x
+                 "cifar100n": 60.0,
+                 "clothing1m": 45.0}   # Clothing1M: guess = CIFAR-100N rate scaled down (14 classes, 10.5k test images)
+# CIFAR-100N: guess = Caltech101 8-shot FedCLEAR (gatefnm 59), 800 images / 100 classes   # MNIST: FedCLEAR 16-shot measured 9.8-10.5 (s16_mnist_3, about the 8-shot time); EuroSAT: guess, PromptFL EuroSAT measured 5.2   # --sure runs; D_ runs with scores take ~1.3x
 # measured per-method rates (s per round, 16 shots) that seed the notebook's rate table:
 # PromptFL Caltech 16-shot 2.07-2.09 h per 5-seed run (user log, 2026-11-05).
 # A PromptFL S_ run logs --diag_scores (scores every image every 5 rounds): key "<method>D".
@@ -332,6 +334,8 @@ SEC_PER_ROUND = {"oxford_pets": 31.0, "dtd": 37.5, "caltech101": 103.0,
 # FedCLEAR Caltech 16-shot 94-104; EuroSAT / MNIST / Pets PromptFL from s16_caltech_6/7, s16_pfl_mnist_1.
 MEASURED = {# CIFAR-100N 8-shot, c100n_1 (2026-12-09, T4): FedCLEAR 54.6-55.3, PromptFL 37.1-38.5 s per round; x1.05
             "cifar100n|gatef": 58.0, "cifar100n|pfl": 40.5, "cifar100n|zs1": 1.5,
+            # Clothing1M 8-shot: guesses (112 train images, 10.5k test images), replaced after c1m_1
+            "clothing1m|gatef": 50.0, "clothing1m|pfl": 38.0, "clothing1m|zs1": 2.0,
             "caltech101|pflcn16": 29.4, "caltech101|pflcn16D": 141.0, "caltech101|gatefcn16": 104.0,
             "eurosat|pflcn16": 6.3, "eurosat|pflcn16D": 11.0,
             # EuroSAT 8-shot with CoOp names (2026-11-17): old 8-shot logs (folder names) sum to FedCLEAR 0.42 h,
@@ -410,11 +414,13 @@ def build(name, plan, budget=11.5, hard=11.8):
     runs = "\n".join(f"#   {ds}: {', '.join(arms)}" for ds, arms in plan.items())
     arm_lines = ",\n".join(f'    "{a}": {json.dumps(list(ARM_ARGS[a]))}'
                            for arms in plan.values() for a in arms)
+    extra_input = ("\n   Also add the private Clothing1M subset dataset (`clothing1m_subset.zip`)."
+                   if "clothing1m" in plan else "")
     cells = [
         md(f"""
 # {name}
 
-1. Add the private dataset made by `python tools/package_code.py` (`dist/fpl-triage-code.zip`) as input.
+1. Add the private dataset made by `python tools/package_code.py` (`dist/fpl-triage-code.zip`) as input.{extra_input}
 2. Run all cells. Nothing needs editing.
 3. Download `/kaggle/working/{name}.zip` at the end.
 """),
@@ -559,6 +565,18 @@ def prepare(name):
                 sh(f"tar -xzf /tmp/{part}.tar.gz -C {d} && rm /tmp/{part}.tar.gz")
         except RuntimeError:
             from_hf("oxford_pets", d)     # only images/ and the split file are read
+    if name == "clothing1m":
+        # Clothing1M subset built offline (tools/extract_clothing1m.py), attached as a PRIVATE Kaggle dataset
+        # (the licence forbids redistribution); link its split folders here, nothing is copied
+        if not os.path.isfile(f"{d}/human_labels.json"):
+            src = [os.path.dirname(p) for p in glob.glob("/kaggle/input/**/human_labels.json", recursive=True)
+                   if os.path.isdir(os.path.join(os.path.dirname(p), "train", "00_t-shirt"))]
+            assert src, "attach the private Clothing1M subset dataset (train/val/test + human_labels.json)"
+            for part in ("train", "val", "test", "human_labels.json"):
+                if not os.path.exists(f"{d}/{part}"):
+                    os.symlink(f"{src[0]}/{part}", f"{d}/{part}")
+        print(name, "ready")
+        return
     if name == "cifar100n":
         # CIFAR-100 from torchvision, human labels from the code's splits/cifar100n_labels.json
         sys.path[:0] = [f"{CODE}/flip"]

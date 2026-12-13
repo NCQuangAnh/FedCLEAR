@@ -143,7 +143,7 @@ if __name__ == "__main__":
                         choices=['none', 'sym', 'pair', 'instance', 'human'],
                         help="sym: uniform flip; pair: flip to the next class; "
                              "instance: instance-dependent (Xia et al. 2020), on raw pixels; "
-                             "human: real annotator labels (cifar100n), --noise_rate unused")
+                             "human: real noisy labels (cifar100n, clothing1m), --noise_rate unused")
     parser.add_argument('-nr', "--noise_rate", type=float, default=0.0,
                         help="flip rate of a noisy client")
     parser.add_argument('-nm', "--noise_mode", type=str, default='uniform',

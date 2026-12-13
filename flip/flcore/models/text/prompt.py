@@ -566,6 +566,7 @@ CUSTOM_TEMPLATES = {
     "eurosat": "a centered satellite photo of {}.",
     "mnist": 'a photo of the number: "{}".',
     "cifar100n": "a photo of a {}.",
+    "clothing1m": "a photo of a {}, a type of clothing.",
     #"EuroSAT": "a photo of a {}.",
     "stanford_cars": "a photo of a {}.",
     "food101": "a photo of {}, a type of food.",

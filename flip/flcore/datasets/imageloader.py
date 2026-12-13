@@ -24,6 +24,7 @@ from .dtd import DescribableTextures
 from .eurosat import EuroSAT
 from .mnist import MNIST
 from .cifar100n import CIFAR100N
+from .clothing1m import Clothing1M
 from .fgvc_aircraft import FGVCAircraft
 from .food101 import Food101
 from .oxford_flowers import OxfordFlowers
@@ -64,6 +65,7 @@ replace_dicts = {
     'eurosat': NEW_CNAMES_EURO,
     'mnist': {},
     'cifar100n': {},
+    'clothing1m': {},
     'fgvc_aircraft': {},
     'food101': {},
     'oxford_flowers': {},
@@ -88,6 +90,7 @@ preprocess_map = {
     'eurosat': EuroSAT,
     'mnist': MNIST,
     'cifar100n': CIFAR100N,
+    'clothing1m': Clothing1M,
     'fgvc_aircraft': FGVCAircraft,
     'food101': Food101,
     'oxford_flowers': OxfordFlowers,
