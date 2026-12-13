@@ -349,6 +349,8 @@ MEASURED = {# CIFAR-100N 8-shot, c100n_1 (2026-12-09, T4): FedCLEAR 54.6-55.3, P
             # stage 2 guesses = measured PromptFL rate x the EuroSAT 8-shot ratio to PromptFL (corr 0.91, rg 1.40,
             # nlp 1.33, PromptFL with --log_signals 1.36), x 1.1
             "cifar100n|corr": 39.0, "cifar100n|rg": 60.0, "cifar100n|nlp": 57.0, "cifar100n|pflL": 57.0,
+            # Scenario 2 (synthetic noise, N_<x>_gatefcn8 / pflcn8) on these datasets: same rates as H_ arms
+            "cifar100n|gatefcn8": 58.0, "cifar100n|pflcn8": 40.5, "clothing1m|gatefcn8": 14.0, "clothing1m|pflcn8": 10.8,
             "clothing1m|corr": 10.5, "clothing1m|rg": 16.0, "clothing1m|nlp": 15.0, "clothing1m|pflL": 15.5,
             "caltech101|pflcn16": 29.4, "caltech101|pflcn16D": 141.0, "caltech101|gatefcn16": 104.0,
             "eurosat|pflcn16": 6.3, "eurosat|pflcn16D": 11.0,

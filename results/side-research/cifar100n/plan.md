@@ -85,3 +85,10 @@ H_s50 and H_s70 (50% / 70% of clients with real noisy labels; PromptFL with --lo
 C_clean FedCLEAR (no-harm check on clean labels) and C_clean PromptFL seeds 1-4 (seed 0 is in stage 1).
 CIFAR-100N: `c100n_2` (H_s30 + clean PromptFL s1-4), `c100n_3` (H_s50 + clean FedCLEAR s2-4),
 `c100n_4` (H_s70 + clean FedCLEAR s0-1). Clothing1M: all of it in `c1m_2`.
+
+## Scenario 2 on these images (added 2026-12-14, user)
+
+The paper's Scenario 2 exactly, on the clean labels of these images: every client noisy, synthetic sym / pair
+noise at 25 / 50 / 75%, arms N_<x>_gatefcn8 (FedCLEAR) and N_<x>_pflcn8 (PromptFL), 5 seeds. This is synthetic
+noise, reported apart from the real-noise (H_) results. Notebooks c100n_s2_1-4 (CIFAR-100N), c1m_s2_1-2
+(Clothing1M; each also carries one CIFAR-100N 75% PromptFL arm).
