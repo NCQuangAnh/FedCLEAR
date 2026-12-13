@@ -69,3 +69,5 @@ class appears is the annotators' / web's own. Checked offline: realized rate = r
 HR<r>_pfl (PromptFL), 5 seeds. Notebooks c100n_hr_1-2, c1m_hr_1 (also carries CIFAR-100N HR75 PromptFL).
 Code zip 99bfec50fde8. Images differ from the clean run in the swapped slots, so pairing with the clean / H_all
 runs is only partial.
+
+Withdrawn 2026-12-14 before any run (user): the H_s30/H_s50/H_s70 + clean notebooks (c100n_2-4, c1m_2). Only the Scenario 2 real-noise notebooks (HR) run.
