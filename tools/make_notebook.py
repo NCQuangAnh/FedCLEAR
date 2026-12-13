@@ -269,8 +269,12 @@ for _nt, _tag in (("sym", "sym"), ("pair", "pair")):
 # H_s30 PromptFL logs signals like the paper's Scenario 1 PromptFL (D_BASE). Seed tags: "" = seeds 0-4,
 # s0 = seed 0 only (stage-1 screen), s14 = seeds 1-4 (merge with s0 into one 5-seed run).
 HUMAN = {"all": ("--noise_type", "human", "--noisy_client_frac", "1.0"),
-         "s30": ("--noise_type", "human", "--noisy_client_frac", "0.3")}
-SEEDS = {"": (), "s0_": ("--seed", "0", "--times", "1"), "s14_": ("--seed", "1", "--times", "4")}
+         "s30": ("--noise_type", "human", "--noisy_client_frac", "0.3"),
+         # 2026-12-14 (user: fill each notebook to ~11 h): noisy-client fraction 50% and 70%
+         "s50": ("--noise_type", "human", "--noisy_client_frac", "0.5"),
+         "s70": ("--noise_type", "human", "--noisy_client_frac", "0.7")}
+SEEDS = {"": (), "s0_": ("--seed", "0", "--times", "1"), "s14_": ("--seed", "1", "--times", "4"),
+         "s01_": ("--seed", "0", "--times", "2"), "s24_": ("--seed", "2", "--times", "3")}
 for _h, _x in HUMAN.items():
     for _t, _sd in SEEDS.items():
         ARM_ARGS[f"H_{_h}_{_t}gatef"] = BASE + _x + METHODS["gatef"] + CN + _sd
@@ -281,6 +285,7 @@ for _h, _x in HUMAN.items():
             ARM_ARGS[f"H_{_h}_{_t}{_m}"] = BASE + _x + METHODS[_m] + CN + _sd
 for _t, _sd in SEEDS.items():
     ARM_ARGS[f"C_clean_{_t}pfl"] = BASE + SCENARIOS["clean"] + CN + _sd     # PromptFL on the clean labels
+    ARM_ARGS[f"C_clean_{_t}gatef"] = BASE + SCENARIOS["clean"] + METHODS["gatef"] + CN + _sd   # FedCLEAR, clean
 ARM_ARGS["S_clean_zs1"] = ARM_ARGS["S_clean_zs"] + ("--times", "1")        # zero-shot is deterministic
 
 # seconds per round on a Kaggle T4 for a --sure run; replaced by the measured rate after the

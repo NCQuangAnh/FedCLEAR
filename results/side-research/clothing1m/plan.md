@@ -51,3 +51,9 @@ code zip 68c380d59d68 (unchanged since stage 1).
 Reported (no pass/fail rule; descriptive, like stage 1): FedCLEAR - PromptFL per seed and mean on H_s30;
 whether FedCLEAR flags the noisy clients (flag rate on noisy vs clean clients, client score vs realized noise);
 suspect, relabel and drop precision against the clean labels.
+
+Extended the same day (user: fill each notebook to about 11 h), FedCLEAR + PromptFL only, 5 seeds each:
+H_s50 and H_s70 (50% / 70% of clients with real noisy labels; PromptFL with --log_signals as on H_s30),
+C_clean FedCLEAR (no-harm check on clean labels) and C_clean PromptFL seeds 1-4 (seed 0 is in stage 1).
+CIFAR-100N: `c100n_2` (H_s30 + clean PromptFL s1-4), `c100n_3` (H_s50 + clean FedCLEAR s2-4),
+`c100n_4` (H_s70 + clean FedCLEAR s0-1). Clothing1M: all of it in `c1m_2`.
