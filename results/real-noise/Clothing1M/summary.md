@@ -61,3 +61,29 @@ relabelling act as a regulariser on 11 images per client, which would also expla
 ## Run cost (T4, per round)
 
 FedCLEAR 12.6-13.3 s; PromptFL 9.3-10.3 s; zero-shot 254 s in total.
+
+# Scenario 2 with real noise, HR25/50/75 (notebook c1m_hr_1, merged 2026-12-14)
+
+`--noise_type human_rate`: every client noisy; per client, round(rate * n) training labels carry a real
+Clothing1M wrong label (own real-wrong images first, the rest swapped for unused same-class images).
+Realized noise 24.1-25.9%, 48.2-50.9%, 74.1-75.9%. Same setup as stage 1, 5 seeds, code 99bfec50fde8, T4, all rc 0.
+
+| Rate | PromptFL | FedCLEAR | Diff | FedCLEAR wins | Per-seed diffs |
+|---|---|---|---|---|---|
+| 25% | 48.35 | 48.52 | +0.17 | 3/5 | +4.42, -3.92, +0.72, -2.38, +2.01 |
+| 50% | 39.80 | 40.42 | +0.63 | 2/5 | -0.12, -0.18, +1.12, +3.48, -1.17 |
+| 75% | 34.38 | 37.31 | +2.93 | 3/5 | -0.87, +5.65, +2.22, +7.77, -0.11 |
+
+What FedCLEAR did (summed over flagged client-rounds, 2,550 client-rounds per rate):
+
+| Rate | Flagged | Suspect precision (base rate) | Relabels fixed / broke |
+|---|---|---|---|
+| 25% | 1,300 (51%) | 27.5% (25%) | 573 / 1,716 |
+| 50% | 1,901 (75%) | 54.0% (50%) | 1,734 / 1,525 |
+| 75% | 1,842 (72%) | 78.3% (75%) | 2,744 / 648 |
+
+- Seed-to-seed spread is large (PromptFL at 75%: 31.0-36.9), so only the 75% gain (+2.93) stands out.
+- Suspect precision is only 3-4 points above the base rate at every rate: the image-level pick is near chance,
+  as in stage 1. At 25% relabelling breaks three times more labels than it fixes.
+- The 75% gain comes with near-chance picks, so it is more likely from dropping/regularising
+  (PromptFL collapses at 75%) than from real cleaning. Untested.

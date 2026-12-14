@@ -81,5 +81,80 @@
   "returncode": 0,
   "seconds": 7846.3,
   "notebook": "c100n_1"
+ },
+ "cifar100n_HR50_pfl": {
+  "dataset": "cifar100n",
+  "arm": "HR50_pfl",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "human_rate",
+   "--noise_rate",
+   "0.50",
+   "--noisy_client_frac",
+   "1.0",
+   "--coop_classnames",
+   "true"
+  ],
+  "returncode": 0,
+  "seconds": 9692.7,
+  "notebook": "c100n_hr_1"
+ },
+ "cifar100n_HR25_pfl": {
+  "dataset": "cifar100n",
+  "arm": "HR25_pfl",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "human_rate",
+   "--noise_rate",
+   "0.25",
+   "--noisy_client_frac",
+   "1.0",
+   "--coop_classnames",
+   "true"
+  ],
+  "returncode": 0,
+  "seconds": 9761.4,
+  "notebook": "c100n_hr_1"
+ },
+ "cifar100n_HR75_pfl": {
+  "dataset": "cifar100n",
+  "arm": "HR75_pfl",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "human_rate",
+   "--noise_rate",
+   "0.75",
+   "--noisy_client_frac",
+   "1.0",
+   "--coop_classnames",
+   "true"
+  ],
+  "returncode": 0,
+  "seconds": 9442.3,
+  "notebook": "c1m_hr_1"
  }
 }

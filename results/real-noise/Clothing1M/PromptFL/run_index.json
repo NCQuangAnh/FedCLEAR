@@ -81,5 +81,80 @@
   "returncode": 0,
   "seconds": 2107.0,
   "notebook": "c1m_1"
+ },
+ "clothing1m_HR50_pfl": {
+  "dataset": "clothing1m",
+  "arm": "HR50_pfl",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "human_rate",
+   "--noise_rate",
+   "0.50",
+   "--noisy_client_frac",
+   "1.0",
+   "--coop_classnames",
+   "true"
+  ],
+  "returncode": 0,
+  "seconds": 2593.1,
+  "notebook": "c1m_hr_1"
+ },
+ "clothing1m_HR25_pfl": {
+  "dataset": "clothing1m",
+  "arm": "HR25_pfl",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "human_rate",
+   "--noise_rate",
+   "0.25",
+   "--noisy_client_frac",
+   "1.0",
+   "--coop_classnames",
+   "true"
+  ],
+  "returncode": 0,
+  "seconds": 2700.1,
+  "notebook": "c1m_hr_1"
+ },
+ "clothing1m_HR75_pfl": {
+  "dataset": "clothing1m",
+  "arm": "HR75_pfl",
+  "args": [
+   "--attacker_model",
+   "data",
+   "--data_transform",
+   "paper",
+   "--attack_type",
+   "none",
+   "--malicious_client_frac",
+   "0",
+   "--noise_type",
+   "human_rate",
+   "--noise_rate",
+   "0.75",
+   "--noisy_client_frac",
+   "1.0",
+   "--coop_classnames",
+   "true"
+  ],
+  "returncode": 0,
+  "seconds": 2732.8,
+  "notebook": "c1m_hr_1"
  }
 }

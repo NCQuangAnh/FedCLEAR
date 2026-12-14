@@ -47,3 +47,27 @@ mechanism as on MNIST / EuroSAT). So real noise is close to invisible to the sur
 ## Run cost (T4, per round)
 
 FedCLEAR 54.6-55.3 s; PromptFL 37.1-38.5 s; zero-shot about 1 minute in total.
+
+# Scenario 2 with real noise, HR25/50/75 (notebooks c100n_hr_1, c100n_hr_2, c1m_hr_1; merged 2026-12-14)
+
+`--noise_type human_rate`: every client noisy; per client, round(rate * n) training labels carry a real
+CIFAR-100N wrong label (own real-wrong images first, the rest swapped for unused same-class images).
+Realized noise 24.9-25.1%, 49.9-50.2%, 74.9-75.1%. Same setup as stage 1, 5 seeds, code 99bfec50fde8, T4, all rc 0.
+
+| Rate | PromptFL | FedCLEAR | Diff | FedCLEAR wins | Per-seed diffs |
+|---|---|---|---|---|---|
+| 25% | 46.90 | 46.90 | 0.00 | 0/5 | identical |
+| 50% | 44.32 | 44.40 | +0.08 | 2/5 | 0.00, -0.20, +0.55, +0.03, 0.00 |
+| 75% | 42.33 | 42.74 | +0.41 | 4/5 | -0.60, +0.74, +1.40, +0.14, +0.36 |
+
+What FedCLEAR did (summed over flagged client-rounds, 5 seeds x 51 rounds x 10 clients = 2,550):
+
+| Rate | Flagged | Suspect precision (base rate) | Relabels fixed / broke |
+|---|---|---|---|
+| 25% | 0 (0%) | - | - |
+| 50% | 224 (9%) | 71.2% (50%) | 680 / 121 |
+| 75% | 1,603 (63%) | 90.6% (75%) | 8,782 / 447 |
+
+- At 25% FedCLEAR never fires (same as H_all, ~40% realized but spread unevenly): identical to PromptFL.
+- At 50% and 75% it fires, and here its picks are real: suspect precision is 21 and 16 points above the
+  base rate, and relabelling fixes far more labels than it breaks. Accuracy gain stays small (+0.41 at 75%).
